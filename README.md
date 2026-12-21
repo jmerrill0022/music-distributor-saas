@@ -13,7 +13,8 @@ Built with modern SaaS architecture using:
 - TypeScript
 - Tailwind CSS
 - Supabase (Auth + PostgreSQL)
-- Prisma ORM
+- Recharts (dashboard charts)
+- Prisma (schema + migrations drafted; not yet wired into the app)
 
 ---
 
@@ -25,7 +26,7 @@ Music Distributor is a secure web application where artists can:
 - View a streaming analytics dashboard
 - Manage account settings
 - Prepare releases for distribution
-- Simulate earnings and platform growth
+- Explore simulated earnings and platform growth (dashboard uses sample data)
 
 This project demonstrates real-world SaaS engineering patterns including authentication flows, database modeling, and protected routes.
 
@@ -39,25 +40,27 @@ This project demonstrates real-world SaaS engineering patterns including authent
 - Reusable UI system
 
 **Backend**
-- Supabase authentication
-- PostgreSQL database
-- Prisma ORM for type-safe queries
-- Server-side route protection
+- Supabase Auth (email/password sign-up, email verification, password reset)
+- Supabase Postgres, queried with the Supabase client (`profiles`, `user_settings`)
+- Session cookies handled by `@supabase/ssr`, refreshed in Next.js middleware
+- Server-side auth checks on the Profile and Settings pages
 
 ---
 
 ## Security
 
-- Server-side auth validation
-- Protected dashboard routes
-- Environment variables secured
-- Type-safe schema enforcement
+- Auth validated on the server with `supabase.auth.getUser()`
+- Email links exchanged for a session in server route handlers (`/auth/confirm`, `/auth/reset`)
+- Secrets kept in environment variables, never committed
+- Client-side throttling on sign-up, resend and reset requests
 
 ---
 
 ## Future Improvements
 
-- Real file upload pipeline
+- Real file upload pipeline (upload flow currently saves a draft in the browser)
+- Wire Prisma in as the typed data layer for releases and settings
+- Protect every app route in middleware
 - Stripe payouts
 - Role-based access control
 - Real analytics integration
