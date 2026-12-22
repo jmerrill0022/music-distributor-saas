@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import {
   ResponsiveContainer,
   AreaChart,
@@ -13,7 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-
+import { createClient } from "../../../lib/client";
 const streamsData = [
   { month: "Jan", streams: 12000 },
   { month: "Feb", streams: 18000 },
@@ -116,6 +116,24 @@ type StatIcon = "note" | "trend" | "users" | "cash";
 type Accent = "blue" | "pink" | "violet" | "green";
 
 export default function DashboardPage() {
+  const [displayName, setDisplayName] = useState("Artist");
+  useEffect(() => {
+    async function load() {
+      const supabase = createClient();
+      const { data } = await supabase.auth.getUser();
+      const user = data.user;
+      if (!user) return;
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("display_name")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (profile?.display_name) setDisplayName(profile.display_name);
+    }
+    load();
+  }, []);
   return (
     <div className="mx-auto w-full max-w-6xl px-6 py-8 md:px-8 md:py-10 space-y-8 md:space-y-10">
       {/* Header */}
@@ -124,7 +142,7 @@ export default function DashboardPage() {
           <h1 className="text-4xl font-extrabold tracking-tight">
             Welcome back,{" "}
             <span className="bg-gradient-to-r from-violet-300 via-fuchsia-300 to-violet-200 bg-clip-text text-transparent">
-              Artist
+              {displayName}
             </span>
           </h1>
           <p className="mt-2 text-white/60">
